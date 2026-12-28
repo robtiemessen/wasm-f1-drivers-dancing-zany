@@ -17,6 +17,8 @@ Every refresh brings another line-up in another formation.
 - **No dependencies:** plain Go and JavaScript, not a single package
 - **Track marshals:** you have already met them above. They drop by every minute, and they have
   not rehearsed
+- **A firefighter:** once a minute, at the very back, with somersaults, cartwheels, a headspin, the
+  macarena and a walk like an Egyptian, all on the beat
 
 ## Run it
 
@@ -49,6 +51,7 @@ Add these to the address to choose for yourself:
 | `?t=4.1` | Frozen at this second of the dance |
 | `?r=1` | The next drivers after this many rounds; normally 2, about 18 seconds |
 | `?m=group` | The marshals right away (`solo`, `group` or `chase`; `0` for never) |
+| `?f=1` | The firefighter right away (`?f=salto` for one trick, `0` for never) |
 
 ## Documentation
 

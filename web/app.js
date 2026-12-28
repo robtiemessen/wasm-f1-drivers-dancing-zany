@@ -3,7 +3,7 @@ import { paint, flag } from './paint.js';
 import { Sound } from './sound.js';
 
 const $ = id => document.getElementById(id);
-const q = new URLSearchParams(location.search); // ?n=3&d=VERSTAPPEN,HAMILTON picks drivers; ?t=4.1 freezes a moment; ?m=1 calls the marshals, ?m=solo, group or chase picks their act
+const q = new URLSearchParams(location.search); // ?n=3&d=VERSTAPPEN,HAMILTON picks drivers; ?t=4.1 freezes a moment; ?m=1 calls the marshals, ?m=solo, group or chase picks their act; ?f=1 calls the firefighter, ?f=salto shows one trick
 const debug = q.has('t');
 // The Go button works from the first moment, even while everything is still loading: it lights up, and
 // what needs the tap itself (sound) happens right here.
@@ -19,7 +19,7 @@ try {
   const module = await (window.zanyFiles ? zanyFiles.module() : WebAssembly.compileStreaming(fetch('zany.wasm'))); // zanyFiles: the single-file build
   const inst = await WebAssembly.instantiate(module, go.importObject);
   go.run(inst);
-  const { cast, marshals, teams, loop, bones, face } = zany;
+  const { cast, marshals, fire, tricks, teams, loop, bones, face } = zany;
 
   // --- worker pool; where workers are not allowed (some in-app viewers) the work happens on this thread
   const pool = [], jobs = new Map(); let nextJob = 0, turn = 0, alone = false;
@@ -55,13 +55,13 @@ try {
   const small = (c, k) => { if (k === 1) return c; const s = document.createElement('canvas'); s.width = c.width / k; s.height = c.height / k; const g = s.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(c, 0, 0, s.width, s.height); c.width = 0; return s; };
   const build = (ids, n = ids.length) => Promise.all(ids.map(async i => {
     const coarse = n > 14 ? 2.6 : n > 9 ? 2 : n > 6 ? 1.5 : 1, shrink = n > 14 ? 4 : n > 6 ? 2 : 1;
-    const { mesh } = await ask({ build: i, coarse }), d = cast[i] || marshals[i - cast.length];
+    const { mesh } = await ask({ build: i, coarse }), d = cast[i] || marshals[i - cast.length] || fire;
     return R.avatar(mesh, d, teams[d.team], small(paint(d, teams[d.team], face), shrink), shrink);
   }));
   let crew = [], troupe = [], visit = null, nextVisit = Infinity, notice = 0, camera, swapAt = -1e9, burst = -1e9, busy = false, seed = 1;
   let relay = null, leaving = [], rounds = 0, lastT = 0, cutAt = 0, turnTo = null, areaIs = null;
   const isMarshal = a => a.driver.team === 'msh', newForm = () => Math.random() * 2 ** 31 | 0;
-  const join = a => { a.id = zany.add(isMarshal(a) ? 100 + seed++ : cast.indexOf(a.driver), isMarshal(a)); return a; };
+  const join = a => { a.id = zany.add(cast.includes(a.driver) ? cast.indexOf(a.driver) : 100 + seed++, isMarshal(a)); return a; };
   const quit = a => { R.drop(a); if (a.id) zany.remove(a.id); };
   const enter = next => {
     [...crew, ...leaving, ...(relay?.men || [])].forEach(quit); relay = null; leaving = []; turnTo = areaIs = null;
@@ -97,7 +97,8 @@ try {
       for (let i = 1; i <= 5; i++) { due += 1000; await wait(due - performance.now()); due = Math.max(due, performance.now() - 40); light(i); sound.beep(); }
       await Promise.all([wait(700 + Math.random() * 1900), drivers]);
       for (let r; r !== sound.ready;) await (r = sound.ready); // sound may be switched on during the lights
-      light(0); cover(false); grid = false; outAt = burst = cutAt = performance.now(); rounds = lastT = 0; nextVisit = outAt + (wish ? 1500 : between(3e3, 12e3)); hire4().catch(e => console.warn('No marshals:', e.message));
+      light(0); cover(false); grid = false; outAt = burst = cutAt = performance.now(); rounds = lastT = 0; nextVisit = outAt + (wish ? 1500 : between(3e3, 12e3)); hire4().catch(e => console.warn('No marshals:', e.message)).then(callFire).catch(e => console.warn('No firefighter:', e.message));
+      alarm = outAt + (drill ? 1500 : between(8e3, 40e3)); act = null;
       say('Lights out');
       await sound.launch(); label();
     } finally { busy = false; $('shuffle').disabled = false; }
@@ -229,6 +230,47 @@ try {
     });
     if (visit.men.every(m => m.gone)) { nextVisit = now + (wish ? 4e3 : between(3e3, 10e3)); visit = null; }
     return seen;
+  };
+  // --- the firefighter: once a minute, at an unexpected moment, one comes tumbling in at the very back, shows some
+  // stunts and two old dances, and tumbles off again. Every trick lasts a number of beats and starts on the beat.
+  const drill = q.get('f'), named = n => tricks.findIndex(t => t.Name === n);
+  let fighter = null, act = null, alarm = Infinity, beats = 0, lastBeat = 0;
+  const callFire = async () => {
+    if (fighter || debug || alone || drill === '0' || callFire.busy) return;
+    callFire.busy = true;
+    try { fighter = join((await build([cast.length + marshals.length], 1))[0]); } finally { callFire.busy = false; }
+  };
+  const programme = () => {
+    const one = named(drill), [first, second] = Math.random() < .5 ? ['macarena', 'egyptian'] : ['egyptian', 'macarena'], stunts = ['salto', 'backflip', 'roll', 'headspin'].sort(() => Math.random() - .5);
+    return (one >= 0 ? Array(4).fill(drill) : [first, ...stunts.slice(0, 2), second, stunts[2]]).map(named);
+  };
+  const moves = ['cartwheel', 'roll', 'salto', 'cartwheel'].map(named);
+  const drillOn = (P, dt, now, beat, dist, view) => {
+    let step = beat - lastBeat; lastBeat = beat; if (step < -8) step += 16; else if (step > 8) step -= 16; // the song starts over
+    beats += Math.max(0, step);
+    if (!act) {
+      if (!fighter || grid || now < alarm) return null;
+      const from = Math.random() < .5 ? -1 : 1, z = view > .36 ? -8.9 : -10;
+      act = { a: fighter, t0: now, x: from * (view * (dist - z) + .9), z, yaw: -from * 1.5, to: Math.random() < .5 ? -1 : 1, list: programme(), now: -1, dir: 1, from: 0, run: 1, link_: 0, lost_: 0, left: false, right: false, fire: true };
+    }
+    const m = act, edge = view * (dist - m.z) + .9, size = m.a.driver.height * .985;
+    const key = [form, view.toFixed(2), visit?.men.length].join(); // the best place to be seen, also between the marshals
+    if (m.now < 0 && m.key !== key) { m.key = key; m.spot = gaps([...P.slice(0, crew.length), ...(visit?.men || []).filter(v => v.x !== null).map(v => [v.x, v.z])], 1, m.z, dist, view)[0]; }
+    if (m.now >= 0 && beats - m.from >= tricks[m.now].Beats) { m.x += m.dir * tricks[m.now].Travel * size * !tricks[m.now].Dance; m.from += tricks[m.now].Beats; m.now = -1; }
+    let goal = m.x;
+    if (m.now < 0) {
+      if (!m.list.length && Math.abs(m.x) > edge) { alarm = Math.max(now + 8e3, m.t0 + between(50e3, 70e3)); act = null; return null; }
+      const off = m.spot - m.x, near = Math.abs(off) < .5, bar = Math.floor(beats + .02), go = (i, dir) => { m.now = i; m.dir = dir; m.from = bar; };
+      const ready = m.run < .1 || Math.abs(m.x) > edge - .5, onBeat = beats - bar < .25;
+      if (!m.list.length) { if (onBeat && ready) go(moves[some(4)], m.to); } // off again
+      else if (Math.abs(off) > 2) { if (onBeat && ready) go(moves[some(4)], Math.sign(off)); }
+      else if (!near && !(tricks[m.list[0]].Travel * 1)) goal = m.spot; // a few steps to where everybody can see it
+      else if (onBeat && ready) { const i = m.list.shift(), T = tricks[i].Travel; go(i, tricks[i].Dance || !T ? Math.random() < .5 ? -1 : 1 : (Math.sign(off) || 1) * Math.sign(T)); }
+    }
+    const far = m.now < 0 && Math.abs(goal - m.x) > .12;
+    if (far) m.x += Math.sign(goal - m.x) * Math.min(Math.abs(goal - m.x), zany.runSpeed * .8 * dt);
+    m.run = m.now >= 0 ? 0 : m.run + (far - m.run) * Math.min(1, dt * 10); swing(m, far ? Math.sign(goal - m.x) * 1.4 : 0, m.now >= 0 ? 1 : dt);
+    return m;
   };
   // --- the relay: after every second round of the dance the next drivers take over, without stopping the music.
   // They are built during the dance, come on from the left, each in their own way, and wait behind the others.
@@ -366,14 +408,16 @@ try {
       direct(P, dt, now, cam, view);
     } else crew.forEach((a, i) => { if (!a.moving) [a.px, a.pz, a.yaw] = [...P[i], -P[i][0] * .10]; });
     if (troupe.length && !visit && !grid && now > nextVisit) visit = invite(now, tan * asp);
-    const guests = visit ? perform(P, dt, now, near * (1 + pull), tan * asp) : [];
-    notice += ((visit ? 1 : 0) - notice) * Math.min(1, dt * 1.6); // the camera steps back and holds still for them
+    const guests = visit ? perform(P, dt, now, near * (1 + pull), tan * asp) : [], hero = grid || debug ? null : drillOn(P, dt, now, beat, near * (1 + pull), tan * asp);
+    if (hero) guests.push(hero);
+    notice += ((visit || act ? 1 : 0) - notice) * Math.min(1, dt * 1.6); // the camera steps back and holds still for them
     const dist = near * (1 + pull * notice);
     const coming = relay?.state === 'walk' ? relay.men.filter(a => a.px > -edgeAt(a.pz, near, tan * asp)) : [];
     const all = [...crew, ...leaving, ...coming, ...guests.map(m => m.a)], feet = new Float32Array(all.length * 8), still = .1 + .045 * Math.sin(wall * 7);
     all.forEach((a, i) => {
       const m = guests[i - all.length + guests.length], x = m ? m.x : a.px, z = m ? m.z : a.pz, h = a.driver.height * (.985), k = debug || m || a.walked ? 1 : Math.min(1, Math.max(0, age * 2.2 - i * Math.min(.16, 1.2 / crew.length))), e = 1 + 2.2 * (k - 1) ** 3 + 1.2 * (k - 1) ** 2;
       if (m) zany.mood(a.id, m.run, m.link_, m.lost_, m.left, m.right); else zany.act(a.id, a.go || 0, a.style || 0, a.tempo || 1, a.wave_ || 0, a.push_ || 0);
+      if (m?.fire) zany.show(a.id, m.now, m.dir, beats - m.from); else if (debug && a.driver === fire) zany.show(a.id, named(drill), +(q.get('dir') || 1), +(window.T ?? q.get('t')));
       const ptr = zany.pose(a.id, coming.includes(a) ? still : t, wall, debug ? 0 : dt); // the next drivers hold their first pose
       a.B.set(new Float32Array(inst.exports.mem.buffer, ptr, bones * 12));
       R.place(a, x, z, m ? m.yaw : a.yaw + (1 - k) * 2.6 + (debug ? +(q.get('yaw') || 0) : 0), h * Math.max(.001, e));
@@ -403,7 +447,7 @@ try {
     const list = asp < .8 && crew.length > 2 && !full; $('labels').classList.toggle('tags', !!full); $('labels').classList.toggle('many', crew.length > 6 || !!full && asp < .8 && crew.length > 3); $('labels').classList.toggle('list', list); // narrow screens get a line-up instead of floating names
     if (full) crew.forEach(a => { const p = R.project([a.x, 1.80 * a.driver.height + .05, a.z]); a.label.style.zIndex = Math.round(a.z * 10) + 100; a.label.style.transform = `translate(${p[0] * innerWidth}px,${p[1] * innerHeight}px) translate(-50%,-100%)`; }); // name tags above the heads
     else crew.forEach(a => { if (list) { a.label.style.transform = ''; return; } const p = R.project([a.x, 0, a.z + .32]); a.label.style.transform = `translate(${p[0] * innerWidth}px,${Math.min(innerHeight - 78, p[1] * innerHeight + 8)}px) translateX(-50%)`; });
-    window.ready = crew.length > 0; window.zanyRelay = [relay?.state, rounds, leaving.length].join();
+    window.ready = crew.length > 0; window.zanyShow = act && [tricks[act.now]?.Name || '-', act.x.toFixed(1), (beats - act.from).toFixed(1)].join(' '); window.zanyRelay = [relay?.state, rounds, leaving.length].join();
   };
   requestAnimationFrame(tick);
 
@@ -441,5 +485,5 @@ try {
     await tapped;
     await Promise.all([Promise.race([ctx.resume(), wait(500)]), wait(320)]);
     $('gate').classList.add('off'); start(next, made); await wait(260); $('gate').classList.remove('on');
-  } else { cover(false); $('gate').classList.remove('on'); enter(await build(lineup())); }
+  } else { cover(false); $('gate').classList.remove('on'); enter(await build(drill ? [cast.length + marshals.length] : lineup())); }
 } catch (e) { fail(e); }

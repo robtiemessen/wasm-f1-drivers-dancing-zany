@@ -140,7 +140,7 @@ func (s *slip) foot(f *[4]float32, T float32, side int) {
 	mix([4]float32{.13, .10 * max(0, sin(w)), .10 * cos(w), .1}, s.is[slipTrip])
 }
 
-// Mood is what a marshal is up to besides dancing; every value fades from 0 to 1.
+// Mood is what somebody at the back is up to besides dancing. The line dance is for marshals only; every value fades from 0 to 1.
 type Mood struct {
 	Run         float32 // jogging, one hand on the cap
 	Link        float32 // arm in arm with the neighbours, kicking along

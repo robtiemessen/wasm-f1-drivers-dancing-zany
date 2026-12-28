@@ -27,6 +27,7 @@ type Dancer struct {
 	Clumsy bool // dances like a marshal
 	Mood
 	Act
+	Show   Show
 	Groove Groove
 }
 
@@ -91,10 +92,9 @@ func (d *Dancer) Pose(t, wall, dt float32) {
 	if d.Clumsy {
 		oops.body(&pv, &ts, &hd)
 	}
-	if d.Clumsy {
-		d.Mood.body(&pv, &ts, &hd, T, wall+d.seed)
-	}
+	d.Mood.body(&pv, &ts, &hd, T, wall+d.seed)
 	d.Act.body(&pv, &ts, &hd, dt)
+	d.Show.body(&pv, &ts, &hd)
 
 	pel := xf{rotY(pv[3] * e).Mul(rotZ(pv[4] * e)), PelvisR.Add(V{pv[0], min(pv[1]*e, -.010), pv[2]})}
 	lean := func(f float32) M {
@@ -137,10 +137,9 @@ func (d *Dancer) Pose(t, wall, dt float32) {
 		if d.Clumsy {
 			oops.arm(&a, T, s)
 		}
-		if d.Clumsy {
-			d.Mood.arm(&a, T, wall+d.seed, s)
-		}
+		d.Mood.arm(&a, T, wall+d.seed, s)
 		d.Act.arm(&a, wall, s)
+		d.Show.arm(&a, s)
 		shR := side(ShoulderR, s)
 		sh := ch.at(ChestR, shR)
 		c0 := V{0, ShoulderR.Y, 0}
@@ -186,10 +185,9 @@ func (d *Dancer) Pose(t, wall, dt float32) {
 		if d.Clumsy {
 			oops.foot(&f, T, s)
 		}
-		if d.Clumsy {
-			d.Mood.foot(&f, T, wall+d.seed, s)
-		}
+		d.Mood.foot(&f, T, wall+d.seed, s)
 		d.Act.foot(&f, s)
+		d.Show.foot(&f, s)
 		hpR, knR, anR := side(HipR, s), side(KneeR, s), side(AnkleR, s)
 		hp := pel.at(PelvisR, hpR)
 		pt := f[3]
@@ -237,4 +235,5 @@ func (d *Dancer) Pose(t, wall, dt float32) {
 	d.set(BHair2, xf{h.r.Mul(sw(d.hair.x, 1.15)), h1.at(p1, p2)}, p2)
 	tp := V{0, .93, -.10}
 	d.set(BTail, xf{pel.r.Mul(rotZ(d.tail.x.X)).Mul(rotX(-d.tail.x.Z)), pel.at(PelvisR, tp)}, tp)
+	d.place()
 }

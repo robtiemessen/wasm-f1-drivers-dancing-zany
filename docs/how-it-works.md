@@ -37,6 +37,7 @@ The routine lasts 16 beats at 105 BPM, about nine seconds, and then repeats.
 | `pose.go`, `rig.go` | Turn those into joint angles, and let hair swing along |
 | `groove.go` | Each driver's own style: bounce, sway, timing, arm height |
 | `gait.go` | The silly walks for coming and going |
+| `fire.go` | The firefighter and the tricks |
 | `marshal.go` | The track marshals and everything they do wrong |
 
 ## Formations
@@ -67,6 +68,17 @@ drivers, and where web workers are blocked.
 One to four track marshals drop by at least once a minute, whatever the drivers are doing. Each
 arrives and leaves in their own time and stays for three to five dances. They look for a gap where
 the camera can see them, and once per visit they do a line dance arm in arm or chase each other.
+
+## The firefighter
+
+Once a minute, at an unexpected moment, a firefighter tumbles in at the very back, does the macarena,
+a walk like an Egyptian and a few stunts, and tumbles off again. This is a character of its own, with
+nothing to do with the marshals.
+
+`fire.go` holds the tricks. Their length is in beats of the song, 105 a minute, and each starts on a
+beat, so they stay in time. A trick is an ordinary pose that is then turned as a whole: around the
+hips for a somersault, around the helmet for a headspin. Whatever part is lowest is put on the floor,
+which is what makes the rolling look right.
 
 ## The music
 

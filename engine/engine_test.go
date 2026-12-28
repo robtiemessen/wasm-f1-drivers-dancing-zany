@@ -8,7 +8,7 @@ import (
 
 func TestCastBuilds(t *testing.T) {
 	seen := map[string]bool{}
-	for _, c := range append(append([]*Star(nil), Cast...), Marshals...) {
+	for _, c := range append(append(append([]*Star(nil), Cast...), Marshals...), Firefighter) {
 		if seen[c.Name] {
 			t.Errorf("duplicate %s", c.Name)
 		}

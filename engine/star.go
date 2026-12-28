@@ -59,6 +59,7 @@ type Star struct {
 	Height float32 `json:"height"`
 	Girth  float32 `json:"-"`
 	Cap    bool    `json:"cap"`
+	Helmet bool    `json:"helmet"`
 }
 
 var Teams = map[string]Team{
@@ -73,7 +74,8 @@ var Teams = map[string]Team{
 	"aud": {"Audi", 0x9ea3a8, 0x141518, 0xf50537, 0x141518, 1},
 	"alp": {"Alpine", 0x0a1f6b, 0x0095ea, 0xff87bc, 0xffffff, 3},
 	"cad": {"Cadillac", 0x121316, 0xeceef0, 0xb99a5b, 0xffffff, 2},
-	"msh": {"Marshal", 0xff5a00, 0x1a1c22, 0xe4ecee, 0x15161a, 5}, // track marshals: orange with reflective bands
+	"msh": {"Marshal", 0xff5a00, 0x1a1c22, 0xe4ecee, 0x15161a, 5},   // track marshals: orange with reflective bands
+	"fir": {"Fire Dept", 0xc99b4e, 0x17181c, 0xe6ff3a, 0x15161a, 5}, // bunker gear: sand with fluorescent bands
 }
 
 func st(name, short string, num int, flag, team string, skin, hair uint32, style int, f func(*Star)) *Star {
@@ -288,6 +290,21 @@ func (c *Star) Sculpt() []*Part {
 		s.above(HC.Y+.052, .006)
 		s.ell(hc(0, .060, .118), V{.082, .009, .088}, .008).turn(rotX(.16))
 		s.ball(hc(0, .183, -.015), .009, .004)
+	}
+	if c.Helmet { // a big red one, with a wide brim, a ridge and a brass shield
+		top := HC.Add(skullC).Add(V{0, .008, 0})
+		hm := part("helmet", MGloss, rgb{.62, .012, .012}, .22, RHead, .0040)
+		s := &hm.Shape
+		s.ell(top, skullR.Add(V{.030, .040, .030}), 0)
+		s.above(HC.Y+.058, .005)
+		s.ell(hc(0, .064, -.030), V{.158, .011, .200}, .010).turn(rotX(-.10))
+		s.cone(top.Add(V{0, skullR.Y + .034, .075}), top.Add(V{0, skullR.Y + .034, -.075}), .013, .013, .02)
+		tr := part("shield", MGloss, rgb{.95, .62, .12}, .25, RHead, .0030)
+		tr.Shape.ell(hc(0, .118, .140), V{.034, .046, .010}, 0).turn(rotX(-.30))
+		bd := part("band", MCloth, rgb{.80, 1, .06}, .6, RHead, .0036)
+		bd.Shape.ell(top, skullR.Add(V{.0335, .0435, .0335}), 0)
+		bd.Shape.above(HC.Y+.078, .002)
+		bd.Shape.below(HC.Y+.092, .002)
 	}
 	if c.Beard >= 2 {
 		c.beard(part, face, mouth)
