@@ -93,6 +93,9 @@ iPhones only play the song after a tap, and only if it was fetched before that t
 loads SoundCloud's player right away and tries once without sound. The tap on GO unlocks the
 song, and from then on it starts by itself for every line-up.
 
+The song lasts ten minutes. Just before the end it goes back a whole number of rounds, so it never
+stops and the dance stays in time.
+
 The page loads nothing else from other sites.
 
 ## The renderer

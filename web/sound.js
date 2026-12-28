@@ -99,12 +99,19 @@ export class Sound {
         const w = g.w = SC.Widget(f);
         w.bind(E.READY, () => { g.state = 'idle'; ok(); });
         w.bind(E.ERROR, () => { g.state = 'none'; g.primed?.(); });
-        w.bind(E.PLAY_PROGRESS, e => this.progress(e.currentPosition / 1000));
+        w.bind(E.PLAY_PROGRESS, e => { const pos = e.currentPosition / 1000; this.progress(pos); this.encore(pos, pos / e.relativePosition); });
         w.bind(E.PAUSE, () => { if (g.state === 'priming') { g.state = 'blocked'; g.touched = false; g.primed?.(); return; } if (g.state === 'playing') { this.free(); g.state = 'idle'; g.halt = performance.now(); } }); // paused on the bar: the dance goes on in silence
-        w.bind(E.FINISH, () => { if (g.state === 'playing') { w.seekTo(0); w.play(); } });
+        // a song that ends says it's paused first, so by now the state is idle; the dance goes on until the first note
+        w.bind(E.FINISH, () => { if (this.audible && !this.held && (g.state === 'playing' || g.state === 'idle' && performance.now() - g.halt < 2000)) { g.state = 'idle'; g.halt = 0; w.seekTo(0); w.play(); } });
       };
       document.head.append(s);
     });
+  }
+  // just before the song ends it goes back a whole number of rounds, so that neither the music nor the dance misses a beat
+  encore(pos, length) {
+    const g = this.song, rounds = Math.floor((length - LEAD - .5) / SPAN);
+    if (g.state !== 'playing' || !(rounds > 1) || pos < LEAD + rounds * SPAN || performance.now() - (g.again || 0) < 1500) return;
+    g.again = performance.now(); g.w.seekTo(1000 * (pos - rounds * SPAN));
   }
   progress(pos) {
     const g = this.song;
