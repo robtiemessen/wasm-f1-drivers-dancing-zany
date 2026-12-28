@@ -5,7 +5,7 @@ import { Sound } from './sound.js';
 const $ = id => document.getElementById(id);
 const q = new URLSearchParams(location.search); // ?n=3&d=VERSTAPPEN,HAMILTON picks drivers; ?t=4.1 freezes a moment; ?m=1 calls the marshals, ?m=solo, group or chase picks their act
 const debug = q.has('t');
-const fail = e => { console.error(e); $('err').textContent = e.message || String(e); $('err').hidden = false; $('lights').classList.remove('on'); };
+const fail = e => { console.error(e); $('err').textContent = e.message || String(e); $('err').hidden = false; $('lights').classList.remove('on'); $('gate').classList.remove('on'); };
 
 try {
   const go = new Go();
@@ -82,11 +82,11 @@ try {
   const light = n => { document.body.dataset.lights = n; lamps.forEach((l, i) => l.classList.toggle('lit', i < n)); };
   const cover = on => $('lights').classList.toggle('on', on);
   const say = m => { $('status').textContent = m; };
-  const raceStart = async next => {
+  const raceStart = async (next, made) => {
     if (busy) return; busy = true; $('shuffle').disabled = true;
     try {
       grid = true; light(0); cover(true); say('Drivers to the grid');
-      sound.prepare(); const drivers = next && build(next).then(enter);
+      sound.prepare(); const drivers = next && (made || build(next)).then(enter);
       drivers?.catch(() => {}); // reported by the await below
       if (alone) await drivers; // building on this thread would freeze the lights
       let due = performance.now();
@@ -253,7 +253,7 @@ try {
     const on = debug || sound.audible;
     $('sound').setAttribute('aria-pressed', on); $('sound').title = on ? 'Turn sound off (S)' : 'Turn sound on (S)';
   };
-  const start = next => raceStart(next).catch(fail);
+  const start = (next, made) => raceStart(next, made).catch(fail);
   const shuffle = () => start(lineup());
   // sound joins whatever is going on: the lights, or the dance at the point it has reached
   const toggleSound = async () => {
@@ -269,14 +269,22 @@ try {
   $('sound').onclick = () => toggleSound().catch(fail);
   $('shuffle').onclick = async () => { if (busy) return; sound.touch(); await ctx.resume(); shuffle(); };
   // sound is on by default, but browsers hold it back until the first tap, wherever that is
-  const first = e => { if (!debug && sound.on && !sound.audible && !e.target.closest?.('#bar')) joinSound().catch(fail); };
+  const first = e => { if (!debug && sound.on && !sound.audible && !e.target.closest?.('#bar, #gate')) joinSound().catch(fail); };
   ['touchend', 'mousedown'].forEach(e => addEventListener(e, first));
-  addEventListener('keydown', e => { if (e.repeat || e.metaKey || e.ctrlKey || e.target.tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return; if (e.key === ' ') $('shuffle').click(); else if (e.key === 's') $('sound').click(); });
+  addEventListener('keydown', e => { if (e.repeat || e.metaKey || e.ctrlKey || e.target.tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return; if ($('gate').classList.contains('on')) { if (e.key === ' ' || e.key === 'Enter') $('go').click(); return; } if (e.key === ' ') $('shuffle').click(); else if (e.key === 's') $('sound').click(); });
   let idle; const wake = () => { document.body.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => document.body.classList.add('idle'), 3000); };
   ['pointermove', 'pointerdown', 'keydown'].forEach(e => addEventListener(e, wake)); wake(); label();
   if (!debug) {
     ctx = new AudioContext(); // starts suspended until the first click, unless the browser already trusts this page
-    sound.load(ctx).catch(fail); sound.warm();
-    ctx.onstatechange = label; start(lineup());
-  } else { cover(false); enter(await build(lineup())); }
+    sound.load(ctx).catch(fail); ctx.onstatechange = label;
+    // the drivers and the song load behind the Go button; a slow or blocked song doesn't hold it up for long
+    const next = lineup(), made = build(next); made.catch(() => {});
+    await Promise.race([sound.prime(), wait(5000)]);
+    $('go').disabled = false; $('go').focus({ preventScroll: true });
+    $('go').onclick = async () => {
+      $('go').onclick = null; sound.touch(); // first, while the tap still counts
+      await Promise.race([ctx.resume(), wait(500)]);
+      $('gate').classList.remove('on'); start(next, made);
+    };
+  } else { cover(false); $('gate').classList.remove('on'); enter(await build(lineup())); }
 } catch (e) { fail(e); }

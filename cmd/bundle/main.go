@@ -70,6 +70,7 @@ func main() {
 
 	html := read("index.html")
 	html = swap(html, `href="logo.svg"`, `href="data:image/svg+xml;base64,`+base64.StdEncoding.EncodeToString([]byte(read("logo.svg")))+`"`)
+	html = swap(html, `src="logo.svg"`, `src="data:image/svg+xml;base64,`+base64.StdEncoding.EncodeToString([]byte(read("logo.svg")))+`"`)
 	html = swap(html, `<link rel="apple-touch-icon" href="logo.png">`+"\n", "")
 	html = swap(html, `<link rel="stylesheet" href="style.css">`, "<style>\n"+read("style.css")+"</style>")
 	html = swap(html, `<script src="wasm_exec.js"></script>`,

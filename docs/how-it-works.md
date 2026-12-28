@@ -11,8 +11,11 @@ sound happen in web workers. If those are blocked, the page does it itself, only
 
 ## The start
 
-The race start covers the screen while the drivers are built behind it, so it is also the
-loading screen. One column of lights goes on every second. They go out after a random hold,
+The page opens with a GO button, because browsers only allow sound after a tap. It lights up
+once the song is fetched, or after five seconds.
+
+The race start then covers the screen until every driver is built, so it is also the loading
+screen. One column of lights goes on every second. They go out after a random hold,
 once everybody is ready.
 
 ## The avatars
@@ -59,7 +62,7 @@ The dance follows the clock of whatever is playing:
 3. Plain time, when the sound is off.
 
 iPhones only play the song after a tap, and only if it was fetched before that tap. So the page
-loads SoundCloud's player right away and tries once without sound. The first tap unlocks the
+loads SoundCloud's player right away and tries once without sound. The tap on GO unlocks the
 song, and from then on it starts by itself for every line-up.
 
 The page loads nothing else from other sites.

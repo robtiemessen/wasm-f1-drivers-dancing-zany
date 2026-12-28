@@ -72,9 +72,8 @@ export class Sound {
   // --- the SoundCloud player
   show(on) { document.body.classList.toggle('song', on); }
   // iPhones only play the song after a tap, and only if the player has fetched it before that tap. So the
-  // player loads right away and tries once, without sound. The first tap then unlocks it (touch), after
+  // page calls prime() right away, which tries once without sound. The first tap then unlocks it (touch), after
   // which it may start by itself for every line-up.
-  warm() { this.player().then(() => { if (this.song.state === 'idle') this.sample(); }, () => {}); }
   touch() { if (!this.song.tapped && ['idle', 'priming', 'blocked', 'ready'].includes(this.song.state)) { this.song.touched = true; this.sample(); } }
   sample() { const g = this.song; g.state = 'priming'; g.w.setVolume(0); g.w.play(); }
   // lets the song play inaudibly for a moment, so that it can start on cue

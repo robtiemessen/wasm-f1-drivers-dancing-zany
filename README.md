@@ -5,7 +5,7 @@
 
 <p align="center"><a href="https://f1-drivers-dancing.pages.dev"><img src="assets/screenshot.webp" alt="Six drivers dancing in front of a grandstand full of flags"></a></p>
 
-Five red lights, a random hold, lights out, and two to six drivers start dancing.
+Press GO. Five red lights, a random hold, lights out, and two to six drivers start dancing.
 Every refresh brings another line-up in another formation.
 
 - **25 drivers:** sculpted as 3D avatars by the code itself; there are no model files
@@ -31,11 +31,11 @@ server, also run `go run ./cmd/bundle`. It writes `dist/zany-grid.html`.
 
 | | |
 |---|---|
+| **GO** or <kbd>Space</kbd> | Start |
 | **New drivers** or <kbd>Space</kbd> | Another line-up |
 | Speaker button or <kbd>S</kbd> | Sound on or off |
 
-Browsers block sound until your first tap or click, so a refresh usually starts silent. Tap
-anywhere to hear the music.
+The GO button is there because browsers block sound until your first tap or click.
 
 Add these to the address to choose for yourself:
 

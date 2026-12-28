@@ -30,6 +30,14 @@ html,body{height:100%;overflow:hidden;background:#07090f;color:#fff;font:600 15p
 #lights>div>div{display:grid;gap:calc(41*var(--u));padding:calc(27*var(--u)) calc(24.5*var(--u));background:#1b1b1a;box-shadow:inset 0 0 0 1px #343432;border-radius:calc(7*var(--u))}
 #lights i{width:calc(139*var(--u));height:calc(139*var(--u));border-radius:50%;background:#40413f}
 #lights .lit i:nth-child(n+3){background:radial-gradient(#d61f36,#d0021b 70%)}
+/* the first tap: browsers only allow sound after one */
+#gate{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:min(7vmin,44px);background:#000}
+#gate.on{display:flex}
+#gate.on~#bar{visibility:hidden}
+#gate img{width:min(46vmin,260px);aspect-ratio:1}
+#go{width:min(32vmin,170px);aspect-ratio:1;border-radius:50%;background:radial-gradient(#25d366,#0a8f3c 72%);font-size:min(12vmin,62px);font-weight:800;font-style:italic;transition:background .3s,opacity .3s}
+#go:disabled{background:#40413f}
+#go:active{transform:scale(.96)}
 button:disabled{opacity:.45;cursor:default}
 button{font:inherit;color:#fff;border:0;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:3px solid #ffd23e;outline-offset:3px}
