@@ -34,7 +34,8 @@ server, also run `go run ./cmd/bundle`. It writes `dist/zany-grid.html`.
 | **New drivers** or <kbd>Space</kbd> | Another line-up |
 | Speaker button or <kbd>S</kbd> | Sound on or off |
 
-Browsers block sound until your first click, so a refresh usually starts silent.
+Browsers block sound until your first tap or click, so a refresh usually starts silent. Tap
+anywhere to hear the music.
 
 Add these to the address to choose for yourself:
 

@@ -58,7 +58,11 @@ The dance follows the clock of whatever is playing:
 2. The track from `synth.go`, if SoundCloud can't be reached.
 3. Plain time, when the sound is off.
 
-The page contacts SoundCloud only once sound is on. It loads nothing else from other sites.
+iPhones only play the song after a tap, and only if it was fetched before that tap. So the page
+loads SoundCloud's player right away and tries once without sound. The first tap unlocks the
+song, and from then on it starts by itself for every line-up.
+
+The page loads nothing else from other sites.
 
 ## The renderer
 

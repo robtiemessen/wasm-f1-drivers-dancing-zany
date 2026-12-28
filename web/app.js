@@ -258,19 +258,25 @@ try {
   // sound joins whatever is going on: the lights, or the dance at the point it has reached
   const toggleSound = async () => {
     if (sound.audible) { sound.on = false; sound.prepare(grid); return label(); }
-    sound.on = true; await ctx.resume(); label();
+    await joinSound();
+  };
+  const joinSound = async () => {
+    sound.on = true; sound.touch(); await ctx.resume(); label(); // touch has to come first, while the tap still counts
     if (grid) return void sound.prepare();
     const mine = sound.prepare(false); await mine;
     if (sound.ready === mine && !grid) await sound.launch(sound.now());
   };
   $('sound').onclick = () => toggleSound().catch(fail);
-  $('shuffle').onclick = async () => { if (busy) return; await ctx.resume(); shuffle(); };
+  $('shuffle').onclick = async () => { if (busy) return; sound.touch(); await ctx.resume(); shuffle(); };
+  // sound is on by default, but browsers hold it back until the first tap, wherever that is
+  const first = e => { if (!debug && sound.on && !sound.audible && !e.target.closest?.('#bar')) joinSound().catch(fail); };
+  ['touchend', 'mousedown'].forEach(e => addEventListener(e, first));
   addEventListener('keydown', e => { if (e.repeat || e.metaKey || e.ctrlKey || e.target.tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return; if (e.key === ' ') $('shuffle').click(); else if (e.key === 's') $('sound').click(); });
   let idle; const wake = () => { document.body.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => document.body.classList.add('idle'), 3000); };
   ['pointermove', 'pointerdown', 'keydown'].forEach(e => addEventListener(e, wake)); wake(); label();
   if (!debug) {
     ctx = new AudioContext(); // starts suspended until the first click, unless the browser already trusts this page
-    sound.load(ctx).catch(fail);
+    sound.load(ctx).catch(fail); sound.warm();
     ctx.onstatechange = label; start(lineup());
   } else { cover(false); enter(await build(lineup())); }
 } catch (e) { fail(e); }

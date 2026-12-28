@@ -8,7 +8,7 @@ const OFFSET = .04; // the choreography is keyed with its first downbeat here
 export class Sound {
   constructor(loop, render) {
     this.loop = loop; this.render = render; this.on = true; this.last = OFFSET; this.t0 = performance.now(); this.held = true;
-    this.song = { state: 'none', halt: 0 }; // none, idle, priming, ready, starting, playing
+    this.song = { state: 'none', halt: 0 }; // none, idle, priming, blocked, ready, starting, playing
   }
   // seconds into the dance, wrapped to one loop
   now() {
@@ -71,14 +71,20 @@ export class Sound {
 
   // --- the SoundCloud player
   show(on) { document.body.classList.toggle('song', on); }
-  // loads the player and lets it play inaudibly for a moment, so that the song can start on cue
+  // iPhones only play the song after a tap, and only if the player has fetched it before that tap. So the
+  // player loads right away and tries once, without sound. The first tap then unlocks it (touch), after
+  // which it may start by itself for every line-up.
+  warm() { this.player().then(() => { if (this.song.state === 'idle') this.sample(); }, () => {}); }
+  touch() { if (!this.song.tapped && ['idle', 'priming', 'blocked', 'ready'].includes(this.song.state)) { this.song.touched = true; this.sample(); } }
+  sample() { const g = this.song; g.state = 'priming'; g.w.setVolume(0); g.w.play(); }
+  // lets the song play inaudibly for a moment, so that it can start on cue
   prime() {
     const g = this.song;
     if (g.state === 'ready') return;
     return new Promise(done => {
       setTimeout(done, 6000); // too slow or not allowed: the built-in track takes over
       g.primed = done;
-      this.player().then(() => { if (g.state === 'idle') { g.state = 'priming'; g.w.setVolume(0); g.w.play(); } }, done);
+      this.player().then(() => { if (g.state === 'idle' || g.state === 'blocked') this.sample(); }, done);
     });
   }
   player() {
@@ -95,7 +101,7 @@ export class Sound {
         w.bind(E.READY, () => { g.state = 'idle'; ok(); });
         w.bind(E.ERROR, () => { g.state = 'none'; g.primed?.(); });
         w.bind(E.PLAY_PROGRESS, e => this.progress(e.currentPosition / 1000));
-        w.bind(E.PAUSE, () => { if (g.state === 'playing') { this.free(); g.state = 'idle'; g.halt = performance.now(); } }); // paused on the bar: the dance goes on in silence
+        w.bind(E.PAUSE, () => { if (g.state === 'priming') { g.state = 'blocked'; g.touched = false; g.primed?.(); return; } if (g.state === 'playing') { this.free(); g.state = 'idle'; g.halt = performance.now(); } }); // paused on the bar: the dance goes on in silence
         w.bind(E.FINISH, () => { if (g.state === 'playing') { w.seekTo(0); w.play(); } });
       };
       document.head.append(s);
@@ -103,9 +109,11 @@ export class Sound {
   }
   progress(pos) {
     const g = this.song;
-    if (g.state === 'priming') { g.w.pause(); g.w.seekTo(0); g.w.setVolume(100); g.state = 'ready'; g.primed(); return; }
-    if (g.state === 'starting' || g.state === 'idle' && this.audible && !this.held && performance.now() - g.halt > 500) { // our cue, or play pressed on the bar
-      if (g.state === 'idle') { this.turn++; this.src?.stop(); this.src = null; }
+    if (g.state === 'priming' || g.state === 'blocked' && (this.held || !this.audible)) {
+      g.state = 'ready'; g.tapped ||= g.touched; g.w.pause(); g.w.seekTo(0); g.w.setVolume(100); g.primed?.(); return;
+    }
+    if (g.state === 'starting' || (g.state === 'idle' || g.state === 'blocked') && this.audible && !this.held && performance.now() - g.halt > 500) { // our cue, or play pressed on the bar
+      if (g.state !== 'starting') { this.turn++; g.tapped = true; this.src?.stop(); this.src = null; }
       g.state = 'playing'; this.held = false; g.started?.(true);
     }
     if (g.state === 'playing') { g.pos = pos; g.at = performance.now(); }
