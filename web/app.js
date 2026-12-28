@@ -43,11 +43,11 @@ try {
   if (q.has('s')) R.scale = +q.get('s');
   const sound = window.zanySound = new Sound(loop, ask);
 
-  // --- line-up: two to six different drivers, drawn at random
+  // --- line-up: two to four different drivers, drawn at random
   const some = n => Math.floor(Math.random() * n), between = (a, b) => a + Math.random() * (b - a), wish = q.get('m');
   const lineup = (skip = []) => {
     if (q.has('d')) return q.get('d').split(',').map(s => cast.findIndex(c => c.short === s.toUpperCase())).filter(i => i >= 0);
-    const all = cast.map((_, i) => i).filter(i => !skip.includes(i)), n = Math.min(all.length, Math.max(1, +q.get('n') || 2 + Math.floor(Math.random() * 5)));
+    const all = cast.map((_, i) => i).filter(i => !skip.includes(i)), n = Math.min(all.length, Math.max(1, +q.get('n') || 2 + Math.floor(Math.random() * 3)));
     for (let i = 0; i < n; i++) { const j = i + Math.floor(Math.random() * (all.length - i)); [all[i], all[j]] = [all[j], all[i]]; }
     return all.slice(0, n);
   };

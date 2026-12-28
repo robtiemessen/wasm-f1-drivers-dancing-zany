@@ -50,7 +50,7 @@ gets fans in the picture.
 
 ## The relay
 
-Every second round, about 18 seconds, the next two to six drivers take over. The page builds them
+Every second round, about 18 seconds, the next two to four drivers take over. The page builds them
 during the dance, two at a time in the web workers, so the picture stays smooth. They come on from
 the left in time to be ready when the round ends, and never include anybody who is still on stage.
 

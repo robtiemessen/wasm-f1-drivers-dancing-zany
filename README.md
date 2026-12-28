@@ -5,7 +5,7 @@
 
 <p align="center"><a href="https://f1-drivers-dancing.pages.dev"><img src="assets/screenshot.webp" alt="Six drivers dancing in front of a grandstand full of flags"></a></p>
 
-Press GO. Five red lights, a random hold, lights out, and two to six drivers start dancing.
+Press GO. Five red lights, a random hold, lights out, and two to four drivers start dancing.
 Every refresh brings another line-up in another formation.
 
 - **25 drivers:** sculpted as 3D avatars by the code itself; there are no model files
