@@ -1,0 +1,9 @@
+.DS_Store
+# made by build.sh and cmd/bundle
+/web/zany.wasm
+/web/wasm_exec.js
+/dist/
+.env*
+.dev.vars*
+.wrangler/
+node_modules/

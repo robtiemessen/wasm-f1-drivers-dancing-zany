@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Zany Grid logo: two dancing track marshals">
+  <style>
+    /* Four beats at 105 BPM: knee up left, dip, knee up right, dip. */
+    g { animation-duration: 2.2857s; animation-timing-function: cubic-bezier(.45, 0, .3, 1); animation-iteration-count: infinite }
+    .body { animation-name: body; transform: rotate(5deg); transform-origin: 256px 372px }
+    @keyframes body { 0%, 12%, 100% { transform: rotate(5deg) } 25%, 37%, 75%, 87% { transform: translateY(16px) } 50%, 62% { transform: rotate(-5deg) } }
+    .head { animation-name: head; transform: rotate(-9deg); transform-origin: 256px 256px }
+    @keyframes head { 0%, 12%, 100% { transform: rotate(-9deg) } 25%, 37%, 75%, 87% { transform: translateY(5px) } 50%, 62% { transform: rotate(9deg) } }
+    .al { animation-name: al; transform: rotate(128deg); transform-origin: 212px 284px }
+    @keyframes al { 0%, 12%, 100% { transform: rotate(128deg) } 25%, 37%, 75%, 87% { transform: rotate(48deg) } 50%, 62% { transform: rotate(112deg) } }
+    .fl { animation-name: fl; transform: rotate(40deg); transform-origin: 212px 336px }
+    @keyframes fl { 0%, 12%, 100% { transform: rotate(40deg) } 25%, 37%, 75%, 87% { transform: rotate(-26deg) } 50%, 62% { transform: rotate(58deg) } }
+    .ar { animation-name: ar; transform: rotate(-112deg); transform-origin: 300px 284px }
+    @keyframes ar { 0%, 12%, 100% { transform: rotate(-112deg) } 25%, 37%, 75%, 87% { transform: rotate(-48deg) } 50%, 62% { transform: rotate(-128deg) } }
+    .fr { animation-name: fr; transform: rotate(-58deg); transform-origin: 300px 336px }
+    @keyframes fr { 0%, 12%, 100% { transform: rotate(-58deg) } 25%, 37%, 75%, 87% { transform: rotate(26deg) } 50%, 62% { transform: rotate(-40deg) } }
+    .tl { animation-name: tl; transform: rotate(74deg); transform-origin: 236px 366px }
+    @keyframes tl { 0%, 12%, 100% { transform: rotate(74deg) } 25%, 37%, 75%, 87% { transform: rotate(35deg) } 50%, 62% { transform: rotate(4deg) } }
+    .sl { animation-name: sl; transform: rotate(-84deg); transform-origin: 236px 410px }
+    @keyframes sl { 0%, 12%, 100% { transform: rotate(-84deg) } 25%, 37%, 75%, 87% { transform: rotate(-35deg) } 50%, 62% { transform: rotate(-4deg) } }
+    .tr { animation-name: tr; transform: rotate(-4deg); transform-origin: 276px 366px }
+    @keyframes tr { 0%, 12%, 100% { transform: rotate(-4deg) } 25%, 37%, 75%, 87% { transform: rotate(-35deg) } 50%, 62% { transform: rotate(-74deg) } }
+    .sr { animation-name: sr; transform: rotate(4deg); transform-origin: 276px 410px }
+    @keyframes sr { 0%, 12%, 100% { transform: rotate(4deg) } 25%, 37%, 75%, 87% { transform: rotate(35deg) } 50%, 62% { transform: rotate(84deg) } }
+    /* The second marshal lifts the wrong knee, and too late. */
+    .late, .late g { animation-delay: -.98s }
+    /* Without motion both hold their first pose. */
+    .late { transform: rotate(-5deg) }
+    .late .head { transform: rotate(9deg) }
+    .late .al { transform: rotate(112deg) }
+    .late .fl { transform: rotate(58deg) }
+    .late .ar { transform: rotate(-128deg) }
+    .late .fr { transform: rotate(-40deg) }
+    .late .tl { transform: rotate(4deg) }
+    .late .sl { transform: rotate(-4deg) }
+    .late .tr { transform: rotate(-74deg) }
+    .late .sr { transform: rotate(84deg) }
+    @media (prefers-reduced-motion: reduce) { g[class] { animation-name: none } }
+  </style>
+  <clipPath id="tile"><rect width="512" height="512" rx="112"/></clipPath>
+  <rect width="512" height="512" rx="112" fill="#EE7B5B"/>
+  <!-- start line -->
+  <g clip-path="url(#tile)">
+    <path fill="#3B2116" d="M0 448H512V512H0Z"/>
+    <path fill="#FFF6E8" d="M64 448h64v32H64zM192 448h64v32h-64zM320 448h64v32h-64zM448 448h64v32h-64zM0 480h64v32H0zM128 480h64v32h-64zM256 480h64v32h-64zM384 480h64v32h-64z"/>
+  </g>
+  <!-- the marshal who knows the dance -->
+  <g transform="translate(146 68) scale(.82) translate(-256 0)"><g class="body" stroke-linecap="round" fill="none">
+    <g class="tl"><path d="M236 366V410" stroke="#A62B34" stroke-width="42"/><path d="M236 366V410" stroke="#F4A63A" stroke-width="22"/><g class="sl"><path d="M236 410V436" stroke="#A62B34" stroke-width="42"/><path d="M236 410V436" stroke="#F4A63A" stroke-width="22"/><path d="M225 424H247" stroke="#FFF6E8" stroke-width="9" stroke-linecap="butt"/><path d="M236 446H220" stroke="#3B2116" stroke-width="36"/></g></g>
+    <g class="tr"><path d="M276 366V410" stroke="#A62B34" stroke-width="42"/><path d="M276 366V410" stroke="#F4A63A" stroke-width="22"/><g class="sr"><path d="M276 410V436" stroke="#A62B34" stroke-width="42"/><path d="M276 410V436" stroke="#F4A63A" stroke-width="22"/><path d="M265 424H287" stroke="#FFF6E8" stroke-width="9" stroke-linecap="butt"/><path d="M276 446H292" stroke="#3B2116" stroke-width="36"/></g></g>
+    <g class="al"><path d="M212 284V336" stroke="#A62B34" stroke-width="36"/><path d="M212 284V336" stroke="#F4A63A" stroke-width="18"/><path d="M203 308H221" stroke="#FFF6E8" stroke-width="9" stroke-linecap="butt"/><g class="fl"><path d="M212 336V368" stroke="#A62B34" stroke-width="36"/><path d="M212 336V368" stroke="#F4A63A" stroke-width="18"/><path d="M203 356H221" stroke="#FFF6E8" stroke-width="9" stroke-linecap="butt"/><circle cx="212" cy="392" r="21" fill="#FFD9B0"/></g></g>
+    <g class="ar"><path d="M300 284V336" stroke="#A62B34" stroke-width="36"/><path d="M300 284V336" stroke="#F4A63A" stroke-width="18"/><path d="M291 308H309" stroke="#FFF6E8" stroke-width="9" stroke-linecap="butt"/><g class="fr"><path d="M300 336V368" stroke="#A62B34" stroke-width="36"/><path d="M300 336V368" stroke="#F4A63A" stroke-width="18"/><path d="M291 356H309" stroke="#FFF6E8" stroke-width="9" stroke-linecap="butt"/><circle cx="300" cy="392" r="21" fill="#FFD9B0"/></g></g>
+    <path d="M226 256H286C308 256 316 270 314 290L304 368C302 382 292 390 280 390H232C220 390 210 382 208 368L198 290C196 270 204 256 226 256Z" fill="#A62B34"/>
+    <path d="M230 272H282C294 272 299 280 298 291L289 362C288 370 283 374 276 374H236C229 374 224 370 223 362L214 291C213 280 218 272 230 272Z" fill="#F4A63A"/>
+    <path d="M232 272H246V374H236L228 372ZM266 272H280L284 372L276 374H266ZM219 326H293L291 342H221Z" fill="#FFF6E8"/>
+    <g class="head">
+      <path d="M172 146H340V186C340 234 306 268 256 268S172 234 172 186Z" fill="#A62B34"/>
+      <path d="M190 140H322V186C322 224 296 250 256 250S190 224 190 186Z" fill="#FFD9B0"/>
+      <path d="M226 182V190M286 182V190" stroke="#3B2116" stroke-width="17"/>
+      <path d="M256 208C240 198 218 202 208 222C224 230 244 228 256 218C268 228 288 230 304 222C294 202 272 198 256 208Z" fill="#3B2116"/>
+      <path d="M164 146C164 88 204 56 256 56S348 88 348 146Z" fill="#A62B34"/>
+      <path d="M184 134C188 98 218 76 256 76S324 98 328 134Z" fill="#F4A63A"/>
+      <path d="M160 146C190 128 322 128 352 146C356 156 350 162 340 161C300 152 212 152 172 161C162 162 156 156 160 146Z" fill="#3B2116"/>
+    </g>
+  </g></g>
+  <!-- the marshal who does not -->
+  <g transform="translate(366 68) scale(.82) translate(-256 0)"><g class="body late" stroke-linecap="round" fill="none">
+    <g class="tl"><path d="M236 366V410" stroke="#A62B34" stroke-width="42"/><path d="M236 366V410" stroke="#F4A63A" stroke-width="22"/><g class="sl"><path d="M236 410V436" stroke="#A62B34" stroke-width="42"/><path d="M236 410V436" stroke="#F4A63A" stroke-width="22"/><path d="M225 424H247" stroke="#FFF6E8" stroke-width="9" stroke-linecap="butt"/><path d="M236 446H220" stroke="#3B2116" stroke-width="36"/></g></g>
+    <g class="tr"><path d="M276 366V410" stroke="#A62B34" stroke-width="42"/><path d="M276 366V410" stroke="#F4A63A" stroke-width="22"/><g class="sr"><path d="M276 410V436" stroke="#A62B34" stroke-width="42"/><path d="M276 410V436" stroke="#F4A63A" stroke-width="22"/><path d="M265 424H287" stroke="#FFF6E8" stroke-width="9" stroke-linecap="butt"/><path d="M276 446H292" stroke="#3B2116" stroke-width="36"/></g></g>
+    <g class="al"><path d="M212 284V336" stroke="#A62B34" stroke-width="36"/><path d="M212 284V336" stroke="#F4A63A" stroke-width="18"/><path d="M203 308H221" stroke="#FFF6E8" stroke-width="9" stroke-linecap="butt"/><g class="fl"><path d="M212 336V368" stroke="#A62B34" stroke-width="36"/><path d="M212 336V368" stroke="#F4A63A" stroke-width="18"/><path d="M203 356H221" stroke="#FFF6E8" stroke-width="9" stroke-linecap="butt"/><circle cx="212" cy="392" r="21" fill="#8F4F2E"/></g></g>
+    <g class="ar"><path d="M300 284V336" stroke="#A62B34" stroke-width="36"/><path d="M300 284V336" stroke="#F4A63A" stroke-width="18"/><path d="M291 308H309" stroke="#FFF6E8" stroke-width="9" stroke-linecap="butt"/><g class="fr"><path d="M300 336V368" stroke="#A62B34" stroke-width="36"/><path d="M300 336V368" stroke="#F4A63A" stroke-width="18"/><path d="M291 356H309" stroke="#FFF6E8" stroke-width="9" stroke-linecap="butt"/><circle cx="300" cy="392" r="21" fill="#8F4F2E"/></g></g>
+    <path d="M226 256H286C308 256 316 270 314 290L304 368C302 382 292 390 280 390H232C220 390 210 382 208 368L198 290C196 270 204 256 226 256Z" fill="#A62B34"/>
+    <path d="M230 272H282C294 272 299 280 298 291L289 362C288 370 283 374 276 374H236C229 374 224 370 223 362L214 291C213 280 218 272 230 272Z" fill="#F4A63A"/>
+    <path d="M232 272H246V374H236L228 372ZM266 272H280L284 372L276 374H266ZM219 326H293L291 342H221Z" fill="#FFF6E8"/>
+    <g class="head">
+      <path d="M176 176C150 184 140 214 146 250M336 176C362 184 372 214 366 250" stroke="#3B2116" stroke-width="30"/>
+      <path d="M172 146H340V186C340 234 306 268 256 268S172 234 172 186Z" fill="#A62B34"/>
+      <path d="M190 140H322V186C322 224 296 250 256 250S190 224 190 186Z" fill="#8F4F2E"/>
+      <path d="M226 182V190M286 182V190" stroke="#3B2116" stroke-width="17"/>
+      <path d="M228 212C236 236 276 236 284 212Z" fill="#FFF6E8"/>
+      <path d="M164 146C164 88 204 56 256 56S348 88 348 146Z" fill="#A62B34"/>
+      <path d="M184 134C188 98 218 76 256 76S324 98 328 134Z" fill="#F4A63A"/>
+      <path d="M160 146C190 128 322 128 352 146C356 156 350 162 340 161C300 152 212 152 172 161C162 162 156 156 160 146Z" fill="#3B2116"/>
+    </g>
+  </g></g>
+</svg>
