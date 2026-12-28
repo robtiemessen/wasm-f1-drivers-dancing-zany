@@ -1,8 +1,9 @@
 <p align="center"><img src="web/logo.svg" width="180" alt="Zany Grid logo: two dancing track marshals"></p>
 <h1 align="center">Zany Grid</h1>
 <p align="center">The Formula 1 drivers of 2026 dance the Zany on the start grid, in WebAssembly.</p>
+<p align="center"><b><a href="https://f1-drivers-dancing.pages.dev">f1-drivers-dancing.pages.dev</a></b></p>
 
-<p align="center"><img src="assets/screenshot.webp" alt="Six drivers dancing in front of a grandstand full of flags"></p>
+<p align="center"><a href="https://f1-drivers-dancing.pages.dev"><img src="assets/screenshot.webp" alt="Six drivers dancing in front of a grandstand full of flags"></a></p>
 
 Five red lights, a random hold, lights out, and two to six drivers start dancing.
 Every refresh brings another line-up in another formation.
