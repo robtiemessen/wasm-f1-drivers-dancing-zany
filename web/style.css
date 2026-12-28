@@ -4,6 +4,8 @@ html,body{height:100%;overflow:hidden;background:#07090f;color:#fff;font:600 15p
 #stage.on{opacity:1}
 [hidden]{display:none!important}
 #labels div{position:fixed;left:0;top:0;text-align:center;white-space:nowrap;pointer-events:none;text-shadow:0 1px 8px #000c;will-change:transform}
+#labels.late div{animation:show .5s .9s both}
+@keyframes show{from{opacity:0}}
 #labels b{display:block;font-size:clamp(15px,2.1vmin + 5px,30px);font-weight:800;font-style:italic;letter-spacing:.01em}
 #labels b span{color:var(--c);margin-right:.3em}
 #labels small{font-size:clamp(11px,1.1vmin + 5px,16px);font-weight:500;color:#d5dbe6}
@@ -35,9 +37,9 @@ html,body{height:100%;overflow:hidden;background:#07090f;color:#fff;font:600 15p
 #gate.on{display:flex}
 #gate.on~#bar{visibility:hidden}
 #gate img{width:min(46vmin,260px);aspect-ratio:1}
-#go{width:min(32vmin,170px);aspect-ratio:1;border-radius:50%;background:radial-gradient(#25d366,#0a8f3c 72%);font-size:min(12vmin,62px);font-weight:800;font-style:italic;transition:background .3s,opacity .3s}
-#go:disabled{background:#40413f}
-#go:active{transform:scale(.96)}
+#go{width:min(32vmin,170px);aspect-ratio:1;border-radius:50%;background:radial-gradient(#17512d,#0d3119 72%);font-size:min(12vmin,62px);font-weight:800;font-style:italic;}
+#go.lit,#go:active{background:radial-gradient(#7dffab,#12c653 70%);box-shadow:0 0 min(18vmin,110px) #12c653b0}
+#gate.off{opacity:0;transition:opacity .25s;pointer-events:none}
 button:disabled{opacity:.45;cursor:default}
 button{font:inherit;color:#fff;border:0;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:3px solid #ffd23e;outline-offset:3px}

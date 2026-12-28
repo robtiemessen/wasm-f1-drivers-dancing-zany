@@ -11,8 +11,8 @@ sound happen in web workers. If those are blocked, the page does it itself, only
 
 ## The start
 
-The page opens with a GO button, because browsers only allow sound after a tap. It lights up
-once the song is fetched, or after five seconds.
+The page opens with a GO button, because browsers only allow sound after a tap. The drivers
+and the song load while it waits.
 
 The race start then covers the screen until every driver is built, so it is also the loading
 screen. One column of lights goes on every second. They go out after a random hold,
@@ -36,6 +36,7 @@ The routine lasts 16 beats at 105 BPM, about nine seconds, and then repeats.
 | `choreo.go` | The steps: where hands, feet and hips are on each beat |
 | `pose.go`, `rig.go` | Turn those into joint angles, and let hair swing along |
 | `groove.go` | Each driver's own style: bounce, sway, timing, arm height |
+| `gait.go` | The silly walks for coming and going |
 | `marshal.go` | The track marshals and everything they do wrong |
 
 ## Formations
@@ -47,10 +48,25 @@ then moves until everybody fits, on a wide screen and on a phone.
 Flags are handed out after that, starting with the seats the camera can see, so every driver
 gets fans in the picture.
 
-## The easter egg
+## The relay
 
-In about three out of ten line-ups, one to three track marshals drop by at some point. They
-dance badly on their own, do a line dance arm in arm, or chase each other past.
+Every second round, about 18 seconds, the next two to six drivers take over. The page builds them
+during the dance, two at a time in the web workers, so the picture stays smooth. They come on from
+the left in time to be ready when the round ends, and never include anybody who is still on stage.
+
+`gait.go` holds the ways to come and go, such as a moonwalk, a zombie and an aeroplane. Within a
+group everybody uses a different one. Often one of the old drivers dances on without noticing, and
+one of the new ones gives them a push.
+
+People leave in an order that keeps them from running into each other, and the new drivers step
+forward as soon as the way is free. The relay is off for hand-picked drivers, for more than twelve
+drivers, and where web workers are blocked.
+
+## The marshals
+
+One to four track marshals drop by at least once a minute, whatever the drivers are doing. Each
+arrives and leaves in their own time and stays for three to five dances. They look for a gap where
+the camera can see them, and once per visit they do a line dance arm in arm or chase each other.
 
 ## The music
 

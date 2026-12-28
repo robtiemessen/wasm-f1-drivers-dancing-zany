@@ -10,10 +10,13 @@ Every refresh brings another line-up in another formation.
 
 - **25 drivers:** sculpted as 3D avatars by the code itself; there are no model files
 - **One routine, 25 styles:** everybody follows the same steps in their own way
+- **A relay:** after every second round the next drivers come on, each with their own silly walk,
+  and take over while the song plays on. Not everybody leaves voluntarily
 - **A live crowd:** it waves the flags of the drivers on the grid and throws confetti
 - **Music:** the original song from SoundCloud, or a built-in track when that can't play
 - **No dependencies:** plain Go and JavaScript, not a single package
-- **An easter egg:** you have already met them above
+- **Track marshals:** you have already met them above. They drop by every minute, and they have
+  not rehearsed
 
 ## Run it
 
@@ -41,10 +44,11 @@ Add these to the address to choose for yourself:
 
 | Example | Result |
 |---|---|
-| `?d=VERSTAPPEN,HAMILTON` | These drivers |
+| `?d=VERSTAPPEN,HAMILTON` | These drivers, without a relay |
 | `?n=25` | This many drivers, up to the whole grid |
 | `?t=4.1` | Frozen at this second of the dance |
-| `?m=group` | The easter egg, right away (`solo`, `group` or `chase`; `0` for never) |
+| `?r=1` | The next drivers after this many rounds; normally 2, about 18 seconds |
+| `?m=group` | The marshals right away (`solo`, `group` or `chase`; `0` for never) |
 
 ## Documentation
 

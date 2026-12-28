@@ -93,9 +93,10 @@ export class Renderer {
   }
   // Hands the flags out to the crowd, a full round of all countries at a time, starting with the seats this
   // camera can see past the dancers, so that every driver on the grid has fans in the picture.
-  deal(list) {
+  deal(spots, eye, at, fov) {
+    this.vp = mul(persp(fov, this.w / this.h, .1, 80), look(eye, at)); // where the camera is heading
     const g = this.g, n = this.nfl, who = this.who = new Uint8Array(32 * 8), mix = a => { for (let j = a.length - 1; j > 0; j--) { const k = Math.floor(Math.random() * (j + 1)); [a[j], a[k]] = [a[k], a[j]]; } return a; };
-    const heads = list.map(a => { const p = this.project([a.x, 1.95, a.z]), q = this.project([a.x + .33, 1.95, a.z]); return [p[0], p[1], Math.abs(q[0] - p[0])]; });
+    const heads = spots.map(([x, z]) => { const p = this.project([x, 1.95, z]), q = this.project([x + .33, 1.95, z]); return [p[0], p[1], Math.abs(q[0] - p[0])]; });
     const open = [], rest = []; let bag = [];
     for (let y = 0; y < 5; y++) for (let x = -13; x <= 13; x++) {
       const X = (x + .5 - y % 2 / 2) * 2.05, Y = (y + .5) * 1.3, p = this.project([X, Y, -17]), wall = this.project([X * .8, .95, -11.5]);

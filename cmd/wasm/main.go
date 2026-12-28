@@ -12,7 +12,10 @@ import (
 	"zanystars/engine"
 )
 
-var dancers []*engine.Dancer
+var (
+	dancers = map[int]*engine.Dancer{}
+	last    int
+)
 
 func bytesOf(b []byte) js.Value {
 	a := js.Global().Get("Uint8Array").New(len(b))
@@ -36,6 +39,7 @@ func main() {
 		"stride":   engine.Stride,
 		"cast":     jsonOf(engine.Cast),
 		"runSpeed": engine.RunSpeed,
+		"gaits":    jsonOf(engine.Gaits),
 		"marshals": jsonOf(engine.Marshals),
 		"teams":    jsonOf(engine.Teams),
 		"face":     jsonOf([]float32{engine.HC.X, engine.HC.Y, engine.HC.Z, engine.EyeC.X, engine.EyeC.Y, engine.EyeC.Z}),
@@ -54,28 +58,35 @@ func main() {
 		}),
 		// beep(rate) renders the sound of one start light
 		"beep": js.FuncOf(func(_ js.Value, a []js.Value) any { return floats(engine.LightBeep(a[0].Int())) }),
-		// start(drivers, seed, m) sets up these cast members, each with their own style, followed by m clumsy marshals
-		"start": js.FuncOf(func(_ js.Value, a []js.Value) any {
-			dancers = nil
-			for i := 0; i < a[0].Length(); i++ {
-				dancers = append(dancers, engine.NewDancer(a[0].Index(i).Int()))
-			}
-			for i := 0; i < a[2].Int(); i++ {
-				m := engine.NewDancer(100 + a[1].Int() + i)
-				m.Clumsy = true
-				dancers = append(dancers, m)
-			}
+		// add(i, clumsy) brings somebody on stage and returns their number; i decides on the style
+		"add": js.FuncOf(func(_ js.Value, a []js.Value) any {
+			last++
+			d := engine.NewDancer(a[0].Int())
+			d.Clumsy = a[1].Bool()
+			dancers[last] = d
+			return last
+		}),
+		"remove": js.FuncOf(func(_ js.Value, a []js.Value) any {
+			delete(dancers, a[0].Int())
 			return nil
 		}),
-		// pose(i, songSeconds, wallSeconds, dt) returns the address of the matrices,
+		// act(number, go, style, tempo, wave, push) is for drivers who come and go
+		"act": js.FuncOf(func(_ js.Value, a []js.Value) any {
+			d, f := dancers[a[0].Int()], func(i int) float32 { return float32(a[i].Float()) }
+			d.Go, d.Style, d.Tempo, d.Wave, d.Push = f(1), a[2].Int(), f(3), f(4), f(5)
+			return nil
+		}),
+		// mood(number, run, link, lost, neighbour left, neighbour right) is for marshals
+		"mood": js.FuncOf(func(_ js.Value, a []js.Value) any {
+			f := func(i int) float32 { return float32(a[i].Float()) }
+			dancers[a[0].Int()].Mood = engine.Mood{Run: f(1), Link: f(2), Lost: f(3), Left: a[4].Bool(), Right: a[5].Bool()}
+			return nil
+		}),
+		// pose(number, songSeconds, wallSeconds, dt) returns the address of the matrices,
 		// so the renderer can read them from linear memory without copying.
 		"pose": js.FuncOf(func(_ js.Value, a []js.Value) any {
-			d := dancers[a[0].Int()]
-			if len(a) > 4 { // marshals: run, link, lost, neighbour left, neighbour right
-				f := func(i int) float32 { return float32(a[i].Float()) }
-				d.Mood = engine.Mood{Run: f(4), Link: f(5), Lost: f(6), Left: a[7].Bool(), Right: a[8].Bool()}
-			}
-			d.Pose(float32(a[1].Float()), float32(a[2].Float()), float32(a[3].Float()))
+			d, f := dancers[a[0].Int()], func(i int) float32 { return float32(a[i].Float()) }
+			d.Pose(f(1), f(2), f(3))
 			return int(uintptr(unsafe.Pointer(&d.Bones[0])))
 		}),
 	}

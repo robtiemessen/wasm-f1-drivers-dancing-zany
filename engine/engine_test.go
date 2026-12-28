@@ -293,3 +293,62 @@ func TestStartSounds(t *testing.T) {
 		t.Error("beep is not tuned to 492 Hz")
 	}
 }
+
+// Every way of coming and going has to start, stop and look natural: feet on the ground, no jumps.
+func TestGaits(t *testing.T) {
+	for g := range Gaits {
+		for _, tempo := range []float32{1, 1.4} {
+			d := NewDancer(5)
+			var was [4]V
+			top, high, slide, n := float32(0), float32(0), float32(0), 0
+			const dt = 1.0 / 120
+			for i := 0; i < 120*24; i++ {
+				tt := float32(i) * dt
+				k := clamp(1.6*sin(tt*.9), 0, 1)
+				d.Act = Act{Go: k, Style: g, Tempo: tempo, Wave: clamp(2*sin(tt*.5), 0, 1), Push: clamp(2*sin(tt*.37), 0, 1), phase: d.Act.phase}
+				d.Pose(tt, tt, dt)
+				for j, x := range d.Bones {
+					if x != x {
+						t.Fatalf("%s: NaN at %.2f bone %d", Gaits[g].Name, tt, j/12)
+					}
+				}
+				low, on := float32(9), V{}
+				up := float32(1)
+				if Gaits[g].Name == "moonwalk" { // the flat foot glides, the one on its toes stands
+					up = -1
+				}
+				for s := 0; s < 2; s++ {
+					b := bSide + s*sideN
+					f := bonePos(d, b+sFoot, side(AnkleR, s))
+					if f.Y < AnkleR.Y-.012 {
+						t.Fatalf("%s: foot %d sinks to %.3f at %.2f", Gaits[g].Name, s, f.Y, tt)
+					}
+					high = max(high, f.Y)
+					if i > 0 && f.Y*up < low {
+						low, on = f.Y*up, f.Sub(was[s*2]).Mul(1/dt)
+					}
+					for j, q := range [2]V{f, bonePos(d, b+sHand, side(WristR, s))} {
+						if i > 0 {
+							top = max(top, q.Sub(was[s*2+j]).Len()/dt)
+						}
+						was[s*2+j] = q
+					}
+				}
+				if k == 1 { // the foot on the ground stays put while the body moves over it
+					v := Gaits[g].Speed * tempo
+					if Gaits[g].Back {
+						v = -v
+					}
+					slide, n = slide+abs(on.Z+v), n+1
+				}
+			}
+			t.Logf("%-8s x%.1f: top speed %4.1f m/s, highest ankle %.2f m, average slip %.2f m/s", Gaits[g].Name, tempo, top, high, slide/float32(n))
+			if top > 12 {
+				t.Errorf("%s: jumps, %.1f m/s", Gaits[g].Name, top)
+			}
+			if slide/float32(n) > .45 {
+				t.Errorf("%s: skates, %.2f m/s", Gaits[g].Name, slide/float32(n))
+			}
+		}
+	}
+}
